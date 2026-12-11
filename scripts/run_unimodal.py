@@ -34,6 +34,9 @@ def main():
     parser.add_argument("--fraction", type=float, default=1.0)
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--epochs", type=int, default=None)
+    parser.add_argument("--lr", type=float, default=None)
+    parser.add_argument("--patience", type=int, default=4)
+    parser.add_argument("--tag", default="", help="suffix to tell experiment versions apart")
     args = parser.parse_args()
 
     cfg = load_config()
@@ -61,23 +64,24 @@ def main():
 
     if args.model == "audio":
         model = AudioCNN(n_classes=len(labels))
-        lr = tr["lr"]
+        lr = args.lr or tr["lr"]
     else:
         model = MLPHead(x_tr.shape[1], len(labels))
-        lr = 1e-3
+        lr = args.lr or 1e-3
     n_params = sum(p.numel() for p in model.parameters())
 
     start = time.time()
     model, history = train_model(
         model, x_sub, y_sub, x_dev, dev["label"], n_classes=len(labels),
         epochs=epochs, batch_size=tr["batch_size"], lr=lr,
-        weight_decay=tr["weight_decay"], seed=args.seed)
+        weight_decay=tr["weight_decay"], patience=args.patience, seed=args.seed)
     train_seconds = time.time() - start
 
     _, dev_pred = predict(model, x_dev)
     _, test_pred = predict(model, x_te)
     result = {
         "model": args.model, "fraction": args.fraction, "seed": args.seed,
+        "lr": lr, "patience": args.patience, "tag": args.tag,
         "n_train": int(len(idx)), "n_params": n_params,
         "train_seconds": round(train_seconds, 1), "epochs_run": len(history),
         "dev": compute_metrics(dev["label"], dev_pred, labels),
@@ -85,7 +89,7 @@ def main():
         "history": history,
     }
 
-    name = f"{args.model}_f{args.fraction}_s{args.seed}"
+    name = f"{args.model}{args.tag}_f{args.fraction}_s{args.seed}"
     out = resolve(cfg["paths"]["results_dir"]) / "unimodal"
     out.mkdir(parents=True, exist_ok=True)
     (out / f"{name}.json").write_text(json.dumps(result, indent=1))

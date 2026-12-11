@@ -73,3 +73,26 @@ def test_audio_cnn_can_overfit_tiny_batch():
         opt.step()
         first = first if first is not None else loss.item()
     assert loss.item() < first * 0.3
+
+
+def test_padding_does_not_change_embedding():
+    """Same speech, different amount of zero-padding -> same embedding (eval mode)."""
+    from src.audio.features import log_mel
+    model = AudioCNN().eval()
+    y = tone(300, 1.0) * np.hanning(SR)           # 1 s of 'speech', fades in and out
+    a = torch.tensor(log_mel(y, max_seconds=2))   # lots of padding
+    b = torch.tensor(log_mel(y, max_seconds=6))   # even more padding
+    # make the frame counts comparable: crop b to a's frames after masking test
+    from src.models.audio_cnn import valid_frame_mask
+    assert valid_frame_mask(b[None]).sum() < b.shape[1]      # padding was detected
+    ea = model.embed(torch.nn.functional.pad(a, (0, 376 - a.shape[1]), value=float(a.min()))[None])
+    eb = model.embed(b[None])
+    assert torch.allclose(ea, eb, atol=1e-3)
+
+
+def test_specaug_only_in_training():
+    from src.models.audio_cnn import spec_augment
+    x = torch.ones(4, 64, 376)
+    assert (spec_augment(x) == 0).any()
+    model = AudioCNN().eval()
+    assert torch.equal(model.embed(x), model.embed(x))      # eval is deterministic

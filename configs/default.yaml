@@ -1,0 +1,29 @@
+# Settings used by all scripts. Paths are relative to the repo root.
+seed: 42
+
+paths:
+  raw_dir: data/raw
+  processed_dir: data/processed
+  results_dir: results
+  checkpoint_dir: checkpoints
+
+labels: [anger, disgust, fear, joy, neutral, sadness, surprise]
+
+audio:
+  sample_rate: 16000
+  max_seconds: 6        # clips are padded or cut to this length
+  n_mels: 64
+  n_fft: 1024
+  hop_length: 256
+
+text:
+  model_name: distilbert-base-uncased
+  max_length: 64
+
+training:
+  batch_size: 32
+  epochs: 15
+  lr: 0.001
+  weight_decay: 0.0001
+  train_fractions: [0.1, 0.25, 0.5, 0.75, 1.0]
+  seeds: [42, 43, 44]

@@ -1,0 +1,21 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/
+
+# data is never committed (MELD is research-use only)
+data/raw/
+data/processed/
+
+# large generated files
+checkpoints/
+*.pt
+*.pth
+*.npy
+*.tar.gz
+*.mp4
+*.wav
+
+# local caches
+.cache/

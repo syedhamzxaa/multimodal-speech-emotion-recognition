@@ -45,9 +45,11 @@ def video_to_wav(video_path, wav_path, sample_rate):
     return result.returncode == 0 and wav_path.exists() and wav_path.stat().st_size > 0
 
 
-def convert_split(inner_tar, wav_dir, tmp_dir, sample_rate):
+def convert_split(inner_tar, wav_dir, tmp_dir, sample_rate, csv_dir=None):
     """Stream through one split's tarball and convert each clip to wav.
 
+    The train tarball also contains its csv file, so if csv_dir is given we
+    save any *_sent_emo.csv we pass on the way.
     Returns the list of clip ids that could not be converted
     (a few MELD clips are known to be broken).
     """
@@ -56,6 +58,11 @@ def convert_split(inner_tar, wav_dir, tmp_dir, sample_rate):
     failed = []
     with tarfile.open(inner_tar, "r:gz") as tar:
         for member in tar:
+            if csv_dir is not None and member.isfile() and member.name.endswith("_sent_emo.csv"):
+                csv_dir.mkdir(parents=True, exist_ok=True)
+                with tar.extractfile(member) as src:
+                    (csv_dir / Path(member.name).name).write_bytes(src.read())
+                continue
             match = CLIP_RE.search(member.name)
             # skip folders, hidden mac files (._dia...) and anything not a clip
             if not member.isfile() or not match or Path(member.name).name.startswith("."):
@@ -114,10 +121,14 @@ def main():
 
     for split in SPLITS:
         inner = find_one(extracted, f"{split}.tar.gz")
-        csv_path = find_one(extracted, f"{split}_sent_emo.csv")
         wav_dir = processed / "wav" / split
         print(f"[{split}] converting clips...")
-        failed = convert_split(inner, wav_dir, processed / "tmp", sr)
+        failed = convert_split(inner, wav_dir, processed / "tmp", sr,
+                               csv_dir=processed / "csv_from_tar")
+        # dev/test csv sit next to the tarballs, train csv is inside its tarball
+        csv_path = find_one(extracted, f"{split}_sent_emo.csv") \
+            if list(extracted.rglob(f"{split}_sent_emo.csv")) \
+            else find_one(processed / "csv_from_tar", f"{split}_sent_emo.csv")
         df = build_metadata(csv_path, wav_dir, cfg["labels"])
         df.to_csv(processed / f"{split}.csv", index=False)
         print(f"[{split}] rows={len(df)} with_audio={int(df.has_audio.sum())} "

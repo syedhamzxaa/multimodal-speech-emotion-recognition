@@ -16,6 +16,12 @@ def test_clean_text_fixes_broken_apostrophe():
     assert clean_text(broken) == "I'm fine"
 
 
+def test_clean_text_fixes_control_char_apostrophe():
+    # the real MELD csv has U+0092 where an apostrophe should be ("he\x92s")
+    assert clean_text("heÂ\u0092s lost it") == "he's lost it"
+    assert clean_text("he\u0092s lost it") == "he's lost it"
+
+
 def test_clean_text_keeps_normal_text():
     assert clean_text("Café is nice?") == "Café is nice?"
 

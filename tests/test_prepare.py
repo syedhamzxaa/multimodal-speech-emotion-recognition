@@ -33,6 +33,20 @@ def make_fake_split(tmp_path):
     return tar_path
 
 
+def test_convert_split_saves_csv_found_in_tarball(tmp_path):
+    good = tmp_path / "dia0_utt0.mp4"
+    make_fake_clip(good)
+    tar_path = tmp_path / "train.tar.gz"
+    csv_bytes = b"Utterance,Emotion\nhi,joy\n"
+    with tarfile.open(tar_path, "w:gz") as tar:
+        tar.add(good, arcname="train_splits/dia0_utt0.mp4")
+        info = tarfile.TarInfo("train_sent_emo.csv")
+        info.size = len(csv_bytes)
+        tar.addfile(info, io.BytesIO(csv_bytes))
+    convert_split(tar_path, tmp_path / "wav", tmp_path / "tmp", 16000, csv_dir=tmp_path / "csv")
+    assert (tmp_path / "csv" / "train_sent_emo.csv").read_bytes() == csv_bytes
+
+
 def test_clip_id():
     assert clip_id("3", "12") == "dia3_utt12"
 

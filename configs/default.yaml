@@ -17,7 +17,7 @@ audio:
   hop_length: 256
 
 text:
-  model_name: distilbert-base-uncased
+  model_name: distilbert/distilbert-base-uncased
   max_length: 64
 
 training:

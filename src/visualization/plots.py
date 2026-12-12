@@ -34,8 +34,8 @@ def plot_model_comparison(df, path, fraction=1.0, metric="macro_f1"):
     fig, ax = plt.subplots(figsize=(6.5, 4))
     ax.bar([MODEL_NAMES[m] for m in stats.index], stats["mean"],
            yerr=stats["std"].fillna(0), capsize=4, color="#4c72b0")
-    for i, v in enumerate(stats["mean"]):
-        ax.text(i, v + 0.005, f"{v:.3f}", ha="center", fontsize=8)
+    for i, (v, s) in enumerate(zip(stats["mean"], stats["std"].fillna(0))):
+        ax.text(i, v + s + 0.005, f"{v:.3f}", ha="center", fontsize=8)
     ax.set_ylabel(metric.replace("_", " ") + " (test)")
     ax.set_title(f"Model comparison, {int(fraction * 100)}% of training data\n"
                  f"(mean +- std over {sub.seed.nunique()} seeds)")

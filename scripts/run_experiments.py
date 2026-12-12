@@ -23,7 +23,7 @@ def load_data(audio_kind, layer):
         if audio_kind == "wavlm":
             audio = load_features(split, ("wavlm",))["wavlm"][:, layer].astype(np.float32)
         else:                              # embeddings saved by the audio CNN run
-            path = resolve("experiments") / "embeddings" / f"audio_v1_f1.0_s42_{split}.npy"
+            path = resolve("experiments") / "embeddings" / f"audio_f1.0_s42_{split}.npy"
             audio = np.load(path)
         data[split] = {"text": f["text_emb"], "audio": audio, "label": f["label"]}
     return data

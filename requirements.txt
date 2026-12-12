@@ -13,4 +13,6 @@ PyYAML==6.0.4
 tqdm==4.70.1
 soundfile==0.14.0
 imageio-ffmpeg==0.8.2
+streamlit==1.68.0
+altair==6.4.0
 pytest==9.2.0

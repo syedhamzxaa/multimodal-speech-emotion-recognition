@@ -53,6 +53,25 @@ python -m scripts.predict --audio clip.wav --text "I can't believe you did that!
 
 It prints the prediction from text only, audio only and both together. `--text` or `--audio` can also be used alone. The models were trained on acted sitcom dialogue and get the right answer only a little over half of the time on MELD, so expect mistakes, especially on other kinds of recordings.
 
+## Dashboard
+
+```bash
+python -m streamlit run dashboard.py
+```
+
+It opens in the browser and has eight pages:
+
+- **Overview:** the main scores and how the pipeline works.
+- **3D emotion map:** every test clip as a point in a rotatable 3D space (PCA of the model features), coloured by emotion. Hover to read the line.
+- **Try it:** predict the emotion of a random MELD test clip, an uploaded file, or a recording from the microphone, with the words typed in. Shows the text-only, audio-only and combined predictions side by side.
+- **Model comparison:** bar chart and data-fraction curves for any metric, with a table view.
+- **By emotion:** F1 per emotion and an interactive confusion matrix for every model, seed and data fraction.
+- **Training curves:** loss and dev macro-F1 for each run.
+- **Test predictions:** filter all 2,610 test clips by emotion, model and right or wrong, and listen to any of them.
+- **Dataset:** class counts for each split.
+
+The result pages only need the files in `results/`. "Try it", "3D emotion map" and "Test predictions" also need the demo models from `python -m scripts.train_demo`, and the MELD clips for the test-clip options.
+
 ## Dataset
 
 Official MELD splits:
@@ -185,6 +204,7 @@ python -m pytest
 ## Project layout
 
 ```
+dashboard.py  interactive dashboard (Streamlit)
 configs/     settings (paths, audio parameters, training parameters)
 src/         data preparation, features, models, fusion, training, metrics, plots
 scripts/     entry points for each step

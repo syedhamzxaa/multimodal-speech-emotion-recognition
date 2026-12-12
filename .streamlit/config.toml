@@ -1,0 +1,15 @@
+[server]
+address = "localhost"       # only reachable from this computer
+showEmailPrompt = false
+fileWatcherType = "none"    # the watcher prints errors when it walks torch
+maxUploadSize = 50          # MB
+
+[browser]
+gatherUsageStats = false
+
+[theme]
+base = "dark"
+primaryColor = "#7c5cff"
+backgroundColor = "#0d1020"
+secondaryBackgroundColor = "#1a1f3d"
+textColor = "#eef0fa"

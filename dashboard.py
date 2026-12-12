@@ -441,7 +441,9 @@ def main():
                        page_icon=":material/graphic_eq:", layout="wide")
     st.html(CSS)
     st.sidebar.title(":material/graphic_eq: Emotion AI")
-    choice = st.sidebar.radio("Page", list(PAGES), label_visibility="collapsed",
+    wanted = st.query_params.get("page")          # lets a link open a page directly
+    start = list(PAGES).index(wanted) if wanted in PAGES else 0
+    choice = st.sidebar.radio("Page", list(PAGES), index=start, label_visibility="collapsed",
                               format_func=lambda n: f":material/{PAGES[n][1]}: {n}")
     PAGES[choice][0]()
 

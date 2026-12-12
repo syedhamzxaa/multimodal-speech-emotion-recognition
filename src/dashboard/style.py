@@ -27,6 +27,8 @@ h1, h2, h3 { letter-spacing: -.01em; }
 
 .grid { display: grid; gap: 16px; margin-bottom: 18px;
     grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
+/* result cards need room for their bars */
+.grid.results { grid-template-columns: repeat(auto-fit, minmax(235px, 1fr)); }
 .card { border-radius: 18px; padding: 18px 20px; border: 1px solid #313866;
     background: linear-gradient(160deg, #1e2447 0%, #151933 100%);
     box-shadow: 0 14px 28px rgba(0,0,0,.38), inset 0 1px 0 rgba(255,255,255,.07);
@@ -83,4 +85,4 @@ def prediction_cards(results, labels):
             f'<div class="label">{escape(name)}</div>'
             f'<div class="value" style="color:{EMOTION_COLOURS[best]}">{escape(best)}</div>'
             f'<div class="note">{probs.max():.0%} confidence</div>{bars}</div>')
-    return f'<div class="grid">{"".join(cards)}</div>'
+    return f'<div class="grid results">{"".join(cards)}</div>'

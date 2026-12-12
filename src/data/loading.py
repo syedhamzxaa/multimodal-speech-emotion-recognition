@@ -12,6 +12,10 @@ def feature_dir():
 def load_features(split, names=("label",)):
     """Return a dict with the requested arrays, e.g. names=('mel', 'label')."""
     d = feature_dir()
+    missing = [f"{split}_{n}.npy" for n in names if not (d / f"{split}_{n}.npy").exists()]
+    if missing:
+        raise SystemExit(f"features not found: {', '.join(missing)} in {d}\n"
+                         "Prepare the data and features first (see 'Running it' in the README).")
     return {n: np.load(d / f"{split}_{n}.npy") for n in names}
 
 

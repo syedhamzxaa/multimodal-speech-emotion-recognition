@@ -238,8 +238,6 @@ Audio still helps a little: macro-F1 went up in all 3 seeds (by 0.006 to 0.018),
 
 I only used late fusion here. The fine-tuned model has already seen the training sentences, so a fusion network trained on its features would learn to trust the text too much.
 
-`notebooks/finetune_distilbert_colab.ipynb` is a version of the text fine-tuning for a Colab GPU. I have not run it, and the results above come from the local script.
-
 ## Project layout
 
 ```
@@ -247,7 +245,6 @@ dashboard.py  interactive dashboard (Streamlit)
 configs/     settings (paths, audio parameters, training parameters)
 src/         data preparation, features, models, fusion, training, metrics, plots
 scripts/     entry points for each step
-notebooks/   Colab notebook for fine-tuning
 tests/       unit tests
 results/     result files (json) and figures
 ```

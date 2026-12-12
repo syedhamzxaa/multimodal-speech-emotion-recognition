@@ -2,9 +2,8 @@
 
     python -m scripts.finetune_text
 
-Same settings as notebooks/finetune_distilbert_colab.ipynb, but runs on a CPU:
-each batch is only padded to its own longest sentence, which makes it much
-faster. The best epoch is chosen on dev and the test set is scored once per
+It runs on a CPU: each batch is only padded to its own longest sentence,
+which makes it much faster than padding every batch to the maximum. The best epoch is chosen on dev and the test set is scored once per
 seed. Seeds that already have a result file are skipped.
 
 Scores go to results/text_finetune/, probabilities (needed for late fusion)

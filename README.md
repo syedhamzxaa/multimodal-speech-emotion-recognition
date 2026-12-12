@@ -36,6 +36,23 @@ Three ways of combining the two:
 
 Both encoders are frozen. I did this because I only had a CPU, and it also means every fusion method gets exactly the same inputs.
 
+## Try it
+
+After the features are prepared (steps 1 and 2 under "Running it") and `select_wavlm_layer` results are in place (they are included), train the demo models once:
+
+```bash
+python -m scripts.train_demo
+```
+
+Then predict the emotion of a random test clip, or of your own recording and its words:
+
+```bash
+python -m scripts.predict --example
+python -m scripts.predict --audio clip.wav --text "I can't believe you did that!"
+```
+
+It prints the prediction from text only, audio only and both together. `--text` or `--audio` can also be used alone. The models were trained on acted sitcom dialogue and get the right answer only a little over half of the time on MELD, so expect mistakes, especially on other kinds of recordings.
+
 ## Dataset
 
 Official MELD splits:

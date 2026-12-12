@@ -14,6 +14,8 @@ The dataset is [MELD](https://github.com/declare-lab/MELD), made of dialogue cli
 
 Text is much stronger than audio. Combining them with gated or late fusion scored slightly higher than text alone (macro-F1 0.407 and 0.399 against 0.386), but the difference is small compared with the variation between runs, so I do not treat it as a proven improvement. Simply concatenating the two vectors did not help.
 
+Those numbers use frozen encoders. Fine-tuning DistilBERT on the transcripts did more than any fusion: text alone reached macro-F1 0.420, and adding the audio model by late fusion raised it to 0.432 (see [Fine-tuning DistilBERT](#fine-tuning-distilbert)).
+
 ## How it works
 
 ```
@@ -34,7 +36,7 @@ Three ways of combining the two:
 | Late fusion | Averages the class probabilities of the text model and the audio model, with a weight picked on dev |
 | Gated fusion | Learns a gate that decides, feature by feature, how much to take from text and from audio |
 
-Both encoders are frozen. I did this because I only had a CPU, and it also means every fusion method gets exactly the same inputs.
+In the main experiments both encoders are frozen. I did this because I only had a CPU, and it also means every fusion method gets exactly the same inputs.
 
 ## Try it
 
@@ -59,6 +61,13 @@ It prints the prediction from text only, audio only and both together. `--text` 
 python -m streamlit run dashboard.py
 ```
 
+![Overview](docs/screenshots/overview.png)
+
+| | |
+|---|---|
+| ![Try it](docs/screenshots/try-it.png) | ![3D emotion map](docs/screenshots/emotion-map.png) |
+| ![Model comparison](docs/screenshots/comparison.png) | ![Results by emotion](docs/screenshots/by-emotion.png) |
+
 It opens in the browser and has eight pages:
 
 - **Overview:** the main scores and how the pipeline works.
@@ -70,7 +79,7 @@ It opens in the browser and has eight pages:
 - **Test predictions:** filter all 2,610 test clips by emotion, model and right or wrong, and listen to any of them.
 - **Dataset:** class counts for each split.
 
-The result pages only need the files in `results/`. "Try it", "3D emotion map" and "Test predictions" also need the demo models from `python -m scripts.train_demo`, and the MELD clips for the test-clip options.
+The dashboard shows the frozen-encoder models, not the fine-tuned one. The result pages only need the files in `results/`. "Try it", "3D emotion map" and "Test predictions" also need the demo models from `python -m scripts.train_demo`, and the MELD clips for the test-clip options.
 
 ## Dataset
 
@@ -141,10 +150,11 @@ Single runs on all training data (seed 42):
 | Audio model | Macro-F1 |
 |---|---|
 | CNN on log-Mel spectrograms, first version | 0.144 |
+| CNN on log-Mel spectrograms, current version | 0.179 |
 | 34 hand-made statistics (MFCC, pitch, energy and others) with an MLP | 0.205 |
 | WavLM (3-seed mean, from the table above) | 0.263 |
 
-The first CNN pooled over the zero padding of short clips. I fixed that and added SpecAugment (this is the CNN in the code now), but in short trials the training loss still barely moved, so I switched to a pretrained model. The 0.144 comes from the first version.
+The first CNN pooled over the zero padding of short clips. I fixed that and added SpecAugment (this is the CNN in the code now). It did better, but the training loss still barely moved and it stayed below the hand-made statistics, so I switched to a pretrained model.
 
 ## Setup
 
@@ -199,7 +209,36 @@ python -m pytest
 
 ## Fine-tuning DistilBERT
 
-`notebooks/finetune_distilbert_colab.ipynb` fine-tunes DistilBERT on a free Colab GPU. The results above do not include it: they use the frozen model.
+To see how much the frozen text encoder was holding things back, I also fine-tuned all of DistilBERT on the transcripts (4 epochs, batch size 32, learning rate 2e-5, class-weighted loss, best epoch picked on dev). Then I combined it with the same WavLM audio classifier by late fusion, with the weight picked on dev.
+
+```bash
+python -m scripts.finetune_text
+python -m scripts.fuse_finetuned
+```
+
+On my laptop CPU one seed took a bit over an hour. A checkpoint of about 1 GB is saved after every epoch, so an interrupted run carries on where it stopped, and it is deleted when the seed finishes. Run `select_wavlm_layer` and the data preparation first.
+
+Test results (mean and standard deviation over 3 seeds):
+
+| Model | Macro-F1 | Weighted-F1 | Accuracy |
+|---|---|---|---|
+| Frozen text only | 0.386 ± 0.009 | 0.547 | 0.521 |
+| Best frozen fusion (gated) | 0.407 ± 0.011 | 0.567 | 0.545 |
+| Fine-tuned text only | 0.420 ± 0.006 | 0.581 | 0.562 |
+| Fine-tuned text + audio (late fusion) | 0.432 ± 0.001 | 0.588 | 0.570 |
+
+F1 for each emotion:
+
+| Model | anger | disgust | fear | joy | neutral | sadness | surprise |
+|---|---|---|---|---|---|---|---|
+| Fine-tuned text only | 0.387 | 0.228 | 0.141 | 0.580 | 0.718 | 0.323 | 0.561 |
+| Fine-tuned text + audio | 0.427 | 0.263 | 0.136 | 0.583 | 0.717 | 0.349 | 0.548 |
+
+Audio still helps a little: macro-F1 went up in all 3 seeds (by 0.006 to 0.018), mostly from anger, disgust and sadness. The gain is small, I did not run a significance test, and there are few disgust examples, so I would not claim much from it. Fear is still poor.
+
+I only used late fusion here. The fine-tuned model has already seen the training sentences, so a fusion network trained on its features would learn to trust the text too much.
+
+`notebooks/finetune_distilbert_colab.ipynb` is a version of the text fine-tuning for a Colab GPU. I have not run it, and the results above come from the local script.
 
 ## Project layout
 
@@ -215,7 +254,7 @@ results/     result files (json) and figures
 
 ## Limitations
 
-- The text baseline is a frozen DistilBERT. A fine-tuned text model would probably be stronger, and the small gain from adding audio might shrink or disappear.
+- The audio encoder was never fine-tuned, and the text encoder only for the late-fusion comparison. The fraction experiments and the dashboard use frozen encoders.
 - Each utterance is classified on its own. The dialogue history is ignored, although it matters a lot for emotion in conversations.
 - The clips come from a sitcom, with laughter and overlapping voices, and the emotions are acted.
 - Only 3 seeds, and they change the initialisation, data order and training subset, not the test set. There are only 50 fear and 68 disgust examples in the test set.
@@ -224,7 +263,7 @@ results/     result files (json) and figures
 
 ## Possible next steps
 
-- Fine-tune the text and audio encoders.
+- Fine-tune the audio encoder.
 - Add the previous utterances as context.
 - Pool the audio frames with attention instead of a plain average.
 

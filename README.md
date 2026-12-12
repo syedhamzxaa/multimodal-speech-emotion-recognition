@@ -270,7 +270,6 @@ results/     result files (json) and figures
 - DistilBERT: Sanh et al., 2019.
 - WavLM: Chen et al., 2022.
 - Built with PyTorch, Hugging Face Transformers, librosa and scikit-learn.
-- I used an AI assistant (Claude) while building this project.
 
 ## License
 

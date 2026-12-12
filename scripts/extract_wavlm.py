@@ -30,11 +30,22 @@ def main():
             continue
         ids = pd.read_csv(feat_dir / f"{split}_meta.csv")["id"].tolist()
         start = time.time()
+        # progress is saved every 250 clips so an interruption never loses much work
+        part_path = feat_dir / f"{split}_wavlm_partial.npz"
         feats = np.zeros((len(ids), 13, 768), dtype=np.float16)
-        for i, cid in enumerate(tqdm(ids, desc=split)):
-            y = load_wav(processed / "wav" / split / f"{cid}.wav", sr, max_s)
+        done = 0
+        if part_path.exists():
+            saved = np.load(part_path)
+            done = int(saved["done"])
+            feats[:done] = saved["feats"][:done]
+            print(f"[{split}] resuming from clip {done}")
+        for i in tqdm(range(done, len(ids)), desc=split, initial=done, total=len(ids)):
+            y = load_wav(processed / "wav" / split / f"{ids[i]}.wav", sr, max_s)
             feats[i] = wavlm_layer_means(y, extractor, model, sr)
+            if (i + 1) % 250 == 0:
+                np.savez(part_path, feats=feats, done=i + 1)
         np.save(out_path, feats)
+        part_path.unlink(missing_ok=True)
         print(f"[{split}] {len(ids)} clips in {time.time() - start:.0f}s")
 
 

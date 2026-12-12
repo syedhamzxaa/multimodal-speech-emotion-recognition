@@ -9,13 +9,16 @@ data/raw/
 data/processed/
 
 # large generated files
-checkpoints/
+checkpoints/*
 *.pt
 *.pth
 *.npy
 *.tar.gz
 *.mp4
 *.wav
+
+# the small demo classifiers are kept, so predictions work without the dataset
+!checkpoints/demo.pt
 
 # local caches
 .cache/

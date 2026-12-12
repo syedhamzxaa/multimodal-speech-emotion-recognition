@@ -40,17 +40,17 @@ In the main experiments both encoders are frozen. I did this because I only had 
 
 ## Try it
 
-After the features are prepared (steps 1 and 2 under "Running it") and `select_wavlm_layer` results are in place (they are included), train the demo models once:
+The small trained classifiers are included (`checkpoints/demo.pt`, 2.5 MB), so after the steps under "Setup" you can predict the emotion of your own recording and its words without downloading MELD:
 
 ```bash
-python -m scripts.train_demo
+python -m scripts.predict --audio clip.wav --text "I can't believe you did that!"
 ```
 
-Then predict the emotion of a random test clip, or of your own recording and its words:
+With the data prepared (steps 1 and 2 under "Running it") you can also try a random MELD test clip, or train the demo models again yourself:
 
 ```bash
 python -m scripts.predict --example
-python -m scripts.predict --audio clip.wav --text "I can't believe you did that!"
+python -m scripts.train_demo
 ```
 
 It prints the prediction from text only, audio only and both together. `--text` or `--audio` can also be used alone. The models were trained on acted sitcom dialogue and get the right answer only a little over half of the time on MELD, so expect mistakes, especially on other kinds of recordings.
@@ -68,6 +68,8 @@ python -m streamlit run dashboard.py
 | ![Try it](docs/screenshots/try-it.png) | ![3D emotion map](docs/screenshots/emotion-map.png) |
 | ![Model comparison](docs/screenshots/comparison.png) | ![Results by emotion](docs/screenshots/by-emotion.png) |
 
+The "Try it" picture shows a clip that all three models get right. Many clips are not like that.
+
 It opens in the browser and has eight pages:
 
 - **Overview:** the main scores and how the pipeline works.
@@ -79,7 +81,7 @@ It opens in the browser and has eight pages:
 - **Test predictions:** filter all 2,610 test clips by emotion, model and right or wrong, and listen to any of them.
 - **Dataset:** class counts for each split.
 
-The dashboard shows the frozen-encoder models, not the fine-tuned one. The result pages only need the files in `results/`. "Try it", "3D emotion map" and "Test predictions" also need the demo models from `python -m scripts.train_demo`, and the MELD clips for the test-clip options.
+The dashboard shows the frozen-encoder models, not the fine-tuned one. The result pages only need the files in `results/`. "Try it" also works straight away with your own file or recording. Its test-clip option, "3D emotion map" and "Test predictions" need the prepared MELD data.
 
 ## Dataset
 
